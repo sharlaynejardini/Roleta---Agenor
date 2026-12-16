@@ -63,7 +63,6 @@ class Roleta : Window {
  string[] names;
  int chosen;
  readonly List<string> drawn=new List<string>();
- string historyFile;
  static string Key(string name){return Regex.Replace(name.Trim().Normalize(),@"\s+"," ").ToUpperInvariant();}
  int[] Candidates(){
  return Enumerable.Range(0,names.Length).Where(i=>!drawn.Contains(Key(names[i]))).ToArray();
@@ -73,10 +72,6 @@ class Roleta : Window {
  Get<TextBlock>("count").Text="Professores: "+names.Length+"   •   Restam: "+left;
  Btn("spin").Content=left==0&&names.Length>1?"NOVA RODADA":"SORTEAR";
  Btn("spin").IsEnabled=!busy&&names.Length>=2;
- }
- void SaveHistory(){
- if(loading)return;
- try{File.WriteAllLines(historyFile,drawn);}catch(IOException){}catch(UnauthorizedAccessException){}
  }
  void Pick(){
  int[] pool=Candidates();
@@ -92,7 +87,7 @@ class Roleta : Window {
  }
  void Record(){
  if(Candidates().Length==0)drawn.Clear();
- drawn.Add(Key(names[chosen]));SaveHistory();
+ drawn.Add(Key(names[chosen]));
  }
  bool muted,busy,loading=true;
  double angle;
@@ -109,6 +104,7 @@ class Roleta : Window {
  names=list.Text.Split(new char[]{'\r','\n',';',','},StringSplitOptions.RemoveEmptyEntries).Select(s=>s.Trim()).Where(s=>s.Length>0).ToArray();
  if(!loading)try{File.WriteAllText(file,list.Text);}catch(IOException){}catch(UnauthorizedAccessException){}
  names=names.GroupBy(Key).Select(group=>group.First()).ToArray();
+ Btn("clear").Content=loading&&names.Length==0&&File.Exists(file)?"Carregar lista anterior":"Limpar lista";
  Status();
  wheel.Children.Clear();turn.BeginAnimation(RotateTransform.AngleProperty,null);turn.Angle=angle=0;
  Point center=Pos(0,0);
@@ -180,14 +176,16 @@ class Roleta : Window {
  host.SizeChanged+=(sender,e)=>Fit(e.NewSize.Width,e.NewSize.Height);
  wheel=Get<Canvas>("wheel");wheel.RenderTransform=turn;
  file=System.IO.Path.Combine(folder,"Professores.txt");
- historyFile=System.IO.Path.Combine(folder,"Rodada.txt");
- try{if(File.Exists(historyFile))drawn.AddRange(File.ReadAllLines(historyFile));}catch(IOException){}catch(UnauthorizedAccessException){}
- list=Get<TextBox>("list");list.Text=File.Exists(file)?File.ReadAllText(file):string.Empty;
- if(list.Text.Trim().Replace("\r","")=="Ana\nBruno\nCarla\nDiego\nFernanda\nLucas\nMariana\nRafael")list.Clear();
- if(string.IsNullOrWhiteSpace(list.Text))drawn.Clear();
+ list=Get<TextBox>("list");list.Text=string.Empty;
  Draw();loading=false;list.TextChanged+=delegate{Draw();};
  player.Open(new Uri(System.IO.Path.Combine(folder,"música","pião-do-baú-em-3d.mp3")));
- Btn("clear").Click+=delegate{if(MessageBox.Show("Limpar os nomes e reiniciar a rodada?","Professores",MessageBoxButton.YesNo)==MessageBoxResult.Yes){drawn.Clear();SaveHistory();list.Clear();}};
+ Btn("clear").Click+=delegate{
+ if(names.Length==0&&File.Exists(file)){
+ try{list.Text=File.ReadAllText(file);}catch(Exception e){MessageBox.Show(e.Message);}
+ return;
+ }
+ if(MessageBox.Show("Limpar os nomes e reiniciar a rodada?","Professores",MessageBoxButton.YesNo)==MessageBoxResult.Yes){drawn.Clear();list.Clear();}
+ };
  Btn("spin").Click+=delegate{Spin();};Btn("back").Click+=delegate{Back(false);};Btn("remove").Click+=delegate{Back(true);};
  Btn("sound").Click+=delegate{muted=!muted;player.IsMuted=muted;Btn("sound").Content=muted?"Sem som":"Som ligado";};
  }
@@ -195,7 +193,7 @@ class Roleta : Window {
  var app=new Application();var w=new Roleta();
  if(args.Length>0&&args[0]=="--teste"){
  w.loading=true;w.drawn.Clear();
- if(!File.Exists(w.file)&&(w.names.Length!=0||w.Btn("spin").IsEnabled))return 7;
+ if(w.names.Length!=0||w.Btn("spin").IsEnabled)return 7;
  w.list.Text=string.Join(Environment.NewLine,Enumerable.Range(1,1000).Select(i=>"Professor "+i));
  if(w.names.Length!=1000||w.list.MaxLength!=0)return 8;
  w.list.Text="Ana\r\nBruno\r\nAlice\r\n  ANA ";

@@ -152,7 +152,7 @@ canvas{width:min(100cqw,96cqh);height:auto}
 <svg id="pin" viewBox="0 0 68 86"><path d="M8 41a29 29 0 1 1 52 0L34 82Z"/><circle cx="34" cy="29" r="10" fill="white"/></svg></div>
 <button class="gold line" id="spin"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M21 10a9.2 9.2 0 0 0-17-3M3 14a9.2 9.2 0 0 0 17 3"/></svg><span id="caption">Sortear</span></button>
 </section></main>
-<dialog id="editor"><h2>Editar lista</h2><p>Digite ou cole um nome por linha.</p><textarea rows="9" aria-label="Lista de professores"></textarea><button class="gold" id="save">Salvar lista</button><button onclick="this.parentNode.close()">Cancelar</button></dialog>
+<dialog id="editor"><h2>Editar lista</h2><p>Digite ou cole um nome por linha.</p><textarea rows="9" autocomplete="off" aria-label="Lista de professores"></textarea><button id="restore" hidden>Carregar lista anterior</button><br><button class="gold" id="save">Salvar lista</button><button onclick="this.parentNode.close()">Cancelar</button></dialog>
 <dialog id="settings"><h2>Som da roleta</h2><p id="track">Cliques e vinheta</p><button class="gold" id="testSound">Testar som</button> <button class="soft" id="mute">Desligar som</button><input type="file" hidden accept="audio/*" id="file"><button class="soft" onclick="document.querySelector('#file').click()">Escolher áudio do computador</button><button id="reset">Usar música do evento</button><button id="effects">Usar cliques e vinheta</button><br><button class="gold" onclick="this.parentNode.close()">Pronto</button></dialog>
 <dialog id="allNames"><div class="line"><h2 id="rosterTitle">Lista de professores</h2><button class="soft" onclick="this.closest('dialog').close()">Fechar</button></div><ol id="roster"></ol></dialog>
 <dialog id="result" aria-labelledby="winner"><div id="party"></div><div class="show">
@@ -168,9 +168,6 @@ let names=[],angle=0,busy=false,chosen
 const key=name=>name.normalize().trim().replace(/\s+/g,' ').toLocaleUpperCase('pt-BR')
 let drawn=new Set()
 const candidates=()=>names.map((_,i)=>i).filter(i=>!drawn.has(key(names[i])))
-function saveRound(){
- try{localStorage.setItem('roleta.rodada',JSON.stringify([...drawn]))}catch{}
-}
 function statusRound(){
  const left=candidates().length
  $('#count').textContent=left+' / '+names.length
@@ -183,14 +180,13 @@ function statusRound(){
  row.children[1].textContent=(done?'✓ ':'')+names[i]
  })
 }
-try{
- const saved=JSON.parse(localStorage.getItem('roleta.professores'))
- if(Array.isArray(saved)&&saved.every(n=>typeof n==='string')&&
-    saved.join('\n')!=='Ana\nBruno\nCarla\nDiego\nFernanda\nLucas\nMariana\nRafael'){
-   names=saved
-   if(names.length)drawn=new Set(JSON.parse(localStorage.getItem('roleta.rodada'))||[])
- }
-}catch{}
+function previousList(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('roleta.professores'))
+  if(Array.isArray(saved)&&saved.every(n=>typeof n==='string'))return saved
+ }catch{}
+ return []
+}
 for(let i=0;i<24;i++){
  const b=document.createElement('b')
  b.textContent=['✦','▪','●','✧'][i%4]
@@ -264,9 +260,18 @@ function refresh(save=true){
 }
 function parse(s){return s.split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean)}
 $('form').onsubmit=e=>{e.preventDefault();if(busy)return;names=names.concat(parse($('#nameField').value));$('#nameField').value='';refresh();$('ul').scrollTop=$('ul').scrollHeight;$('#nameField').focus()}
-$('#edit').onclick=()=>{$('textarea').value=names.join('\n');$('#editor').showModal()}
+$('#edit').onclick=()=>{
+ $('textarea').value=names.join('\n')
+ $('#restore').hidden=names.length>0||!previousList().length
+ $('#editor').showModal()
+}
+$('#restore').onclick=()=>{
+ $('textarea').value=previousList().join('\n')
+ $('#restore').hidden=true
+}
+$('textarea').oninput=()=>{$('#restore').hidden=true}
 $('#save').onclick=()=>{names=parse($('textarea').value);refresh();$('#editor').close()}
-$('#clear').onclick=()=>{if(confirm('Remover todos os nomes e reiniciar a rodada?')){names=[];drawn.clear();saveRound();refresh();$('#nameField').focus()}}
+$('#clear').onclick=()=>{if(confirm('Remover todos os nomes e reiniciar a rodada?')){names=[];drawn.clear();refresh();$('#nameField').focus()}}
 $('#remove').onclick=()=>{names.splice(chosen,1);refresh();$('#result').close()}
 $('#expand').onclick=()=>{
  $('#rosterTitle').textContent='Lista de professores ('+names.length+')'
@@ -334,7 +339,6 @@ function tone(f,end,d,volume,type='sine',delay=0){
 function finish(){
  if(!candidates().length)drawn.clear()
  drawn.add(key(names[chosen]))
- saveRound()
  if(song && song!==music)song.pause()
  ;[523,659,784,1047,784,1047,1319].forEach((f,i)=>{
  tone(f,f,.55,.17,'triangle',i*.105);tone(f/2,f/2,.42,.09,'sine',i*.105)
