@@ -143,18 +143,18 @@ canvas{width:min(100cqw,96cqh);height:auto}
 <button class="soft" id="audioSettings"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><span id="soundLabel">Som</span></button></header>
 <main>
 <aside>
-<div class="line"><svg style="color:#c4a4ff;width:26px;height:26px" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2q0-4 7-4t7 4v2M16 4q6 4 0 8M19 15q3 1 3 5"/></svg><h2>Professores</h2><span id="count"></span></div>
-<form class="line"><input id="nameField" placeholder="Nome do professor" aria-label="Nome do professor" autocomplete="off" required><button id="add" aria-label="Adicionar">+</button></form>
+<div class="line"><svg style="color:#c4a4ff;width:26px;height:26px" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2q0-4 7-4t7 4v2M16 4q6 4 0 8M19 15q3 1 3 5"/></svg><h2>NOMES</h2><span id="count"></span></div>
+<form class="line"><input id="nameField" placeholder="Digite um nome" aria-label="Digite um nome" autocomplete="off" required><button id="add" aria-label="Adicionar">+</button></form>
 <ul></ul><p id="empty" hidden>Adicione pelo menos dois nomes diferentes para sortear.</p>
 <footer class="line"><button id="expand">Ver todos</button><button id="edit">Editar lista</button><button id="clear">Limpar lista</button></footer>
 </aside>
-<section id="stage"><div id="spark"></div><div id="wheel"><canvas width="1500" height="1500" aria-label="Roleta de professores"></canvas>
+<section id="stage"><div id="spark"></div><div id="wheel"><canvas width="1500" height="1500" aria-label="Roleta de nomes"></canvas>
 <svg id="pin" viewBox="0 0 68 86"><path d="M8 41a29 29 0 1 1 52 0L34 82Z"/><circle cx="34" cy="29" r="10" fill="white"/></svg></div>
 <button class="gold line" id="spin"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M21 10a9.2 9.2 0 0 0-17-3M3 14a9.2 9.2 0 0 0 17 3"/></svg><span id="caption">Sortear</span></button>
 </section></main>
-<dialog id="editor"><h2>Editar lista</h2><p>Digite ou cole um nome por linha.</p><textarea rows="9" autocomplete="off" aria-label="Lista de professores"></textarea><button id="restore" hidden>Carregar lista anterior</button><br><button class="gold" id="save">Salvar lista</button><button onclick="this.parentNode.close()">Cancelar</button></dialog>
+<dialog id="editor"><h2>Editar lista</h2><p>Digite ou cole um nome por linha.</p><textarea rows="9" autocomplete="off" aria-label="NOMES"></textarea><button id="restore" hidden>Carregar lista anterior</button><br><button class="gold" id="save">Salvar lista</button><button onclick="this.parentNode.close()">Cancelar</button></dialog>
 <dialog id="settings"><h2>Som da roleta</h2><p id="track">Cliques e vinheta</p><button class="gold" id="testSound">Testar som</button> <button class="soft" id="mute">Desligar som</button><input type="file" hidden accept="audio/*" id="file"><button class="soft" onclick="document.querySelector('#file').click()">Escolher áudio do computador</button><button id="reset">Usar música do evento</button><button id="effects">Usar cliques e vinheta</button><br><button class="gold" onclick="this.parentNode.close()">Pronto</button></dialog>
-<dialog id="allNames"><div class="line"><h2 id="rosterTitle">Lista de professores</h2><button class="soft" onclick="this.closest('dialog').close()">Fechar</button></div><ol id="roster"></ol></dialog>
+<dialog id="allNames"><div class="line"><h2 id="rosterTitle">NOMES</h2><button class="soft" onclick="this.closest('dialog').close()">Fechar</button></div><ol id="roster"></ol></dialog>
 <dialog id="result" aria-labelledby="winner"><div id="party"></div><div class="show">
 <div class="cup">🏆</div><div class="ribbon">✦ NOME SORTEADO ✦</div>
 <h2 id="winner"></h2><div class="line"><button class="gold" onclick="document.querySelector('#result').close()">Continuar</button><button class="soft" id="remove">Retirar da roleta</button></div></div></dialog>
@@ -274,7 +274,7 @@ $('#save').onclick=()=>{names=parse($('textarea').value);refresh();$('#editor').
 $('#clear').onclick=()=>{if(confirm('Remover todos os nomes e reiniciar a rodada?')){names=[];drawn.clear();refresh();$('#nameField').focus()}}
 $('#remove').onclick=()=>{names.splice(chosen,1);refresh();$('#result').close()}
 $('#expand').onclick=()=>{
- $('#rosterTitle').textContent='Lista de professores ('+names.length+')'
+ $('#rosterTitle').textContent='NOMES ('+names.length+')'
  $('#roster').replaceChildren()
  if(!names.length)$('#roster').textContent='Nenhum nome cadastrado. Use “Editar lista” para inserir os nomes.'
  names.forEach(name=>{

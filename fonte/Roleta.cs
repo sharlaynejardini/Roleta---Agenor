@@ -34,7 +34,7 @@ class Roleta : Window {
  <DockPanel Name='panel'>
  <Button DockPanel.Dock='Bottom' Name='clear' Margin='0,12,0,0' Background='#ddc7ff'>Limpar lista</Button>
  <StackPanel DockPanel.Dock='Top'>
- <TextBlock Name='count' FontSize='21' FontWeight='Bold'/>
+ <DockPanel><TextBlock FontSize='21' FontWeight='Bold'>NOMES</TextBlock><TextBlock Name='count' TextAlignment='Right' FontSize='21' FontWeight='Bold'/></DockPanel>
  <TextBlock Margin='0,8,0,14' FontSize='16' Foreground='#e5d7ff'>Digite ou cole um nome por linha.</TextBlock>
  </StackPanel>
  <TextBox Name='list' MaxLength='0' Background='#231347' Foreground='White' CaretBrush='White' BorderThickness='0' Padding='10' FontSize='21' AcceptsReturn='True' VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Auto'/>
@@ -69,7 +69,7 @@ class Roleta : Window {
  }
  void Status(){
  int left=Candidates().Length;
- Get<TextBlock>("count").Text="Professores: "+names.Length+"   •   Restam: "+left;
+ Get<TextBlock>("count").Text=left+" / "+names.Length;
  Btn("spin").Content=left==0&&names.Length>1?"NOVA RODADA":"SORTEAR";
  Btn("spin").IsEnabled=!busy&&names.Length>=2;
  }
@@ -184,7 +184,7 @@ class Roleta : Window {
  try{list.Text=File.ReadAllText(file);}catch(Exception e){MessageBox.Show(e.Message);}
  return;
  }
- if(MessageBox.Show("Limpar os nomes e reiniciar a rodada?","Professores",MessageBoxButton.YesNo)==MessageBoxResult.Yes){drawn.Clear();list.Clear();}
+ if(MessageBox.Show("Limpar os nomes e reiniciar a rodada?","NOMES",MessageBoxButton.YesNo)==MessageBoxResult.Yes){drawn.Clear();list.Clear();}
  };
  Btn("spin").Click+=delegate{Spin();};Btn("back").Click+=delegate{Back(false);};Btn("remove").Click+=delegate{Back(true);};
  Btn("sound").Click+=delegate{muted=!muted;player.IsMuted=muted;Btn("sound").Content=muted?"Sem som":"Som ligado";};
