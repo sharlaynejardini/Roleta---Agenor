@@ -164,7 +164,7 @@ canvas{width:min(100cqw,96cqh);height:auto}
 'use strict'
 const $=s=>document.querySelector(s), c=$('canvas').getContext('2d'),tau=2*Math.PI
 const colors=['#ff287d','#8e49ff','#268aff','#06bdac','#ff9b14','#ff503f','#cd36dd','#455afa']
-let names=['Ana','Bruno','Carla','Diego','Fernanda','Lucas','Mariana','Rafael'],angle=0,busy=false,chosen
+let names=[],angle=0,busy=false,chosen
 const key=name=>name.normalize().trim().replace(/\s+/g,' ').toLocaleUpperCase('pt-BR')
 let drawn=new Set()
 const candidates=()=>names.map((_,i)=>i).filter(i=>!drawn.has(key(names[i])))
@@ -185,8 +185,11 @@ function statusRound(){
 }
 try{
  const saved=JSON.parse(localStorage.getItem('roleta.professores'))
- if(Array.isArray(saved)&&saved.every(n=>typeof n==='string'))names=saved
- drawn=new Set(JSON.parse(localStorage.getItem('roleta.rodada'))||[])
+ if(Array.isArray(saved)&&saved.every(n=>typeof n==='string')&&
+    saved.join('\n')!=='Ana\nBruno\nCarla\nDiego\nFernanda\nLucas\nMariana\nRafael'){
+   names=saved
+   if(names.length)drawn=new Set(JSON.parse(localStorage.getItem('roleta.rodada'))||[])
+ }
 }catch{}
 for(let i=0;i<24;i++){
  const b=document.createElement('b')
@@ -260,7 +263,7 @@ function refresh(save=true){
  draw()
 }
 function parse(s){return s.split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean)}
-$('form').onsubmit=e=>{e.preventDefault();if(busy)return;names.push(...parse($('#nameField').value));$('#nameField').value='';refresh();$('ul').scrollTop=$('ul').scrollHeight;$('#nameField').focus()}
+$('form').onsubmit=e=>{e.preventDefault();if(busy)return;names=names.concat(parse($('#nameField').value));$('#nameField').value='';refresh();$('ul').scrollTop=$('ul').scrollHeight;$('#nameField').focus()}
 $('#edit').onclick=()=>{$('textarea').value=names.join('\n');$('#editor').showModal()}
 $('#save').onclick=()=>{names=parse($('textarea').value);refresh();$('#editor').close()}
 $('#clear').onclick=()=>{if(confirm('Remover todos os nomes e reiniciar a rodada?')){names=[];drawn.clear();saveRound();refresh();$('#nameField').focus()}}

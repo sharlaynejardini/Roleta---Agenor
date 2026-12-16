@@ -37,7 +37,7 @@ class Roleta : Window {
  <TextBlock Name='count' FontSize='21' FontWeight='Bold'/>
  <TextBlock Margin='0,8,0,14' FontSize='16' Foreground='#e5d7ff'>Digite ou cole um nome por linha.</TextBlock>
  </StackPanel>
- <TextBox Name='list' Background='#231347' Foreground='White' CaretBrush='White' BorderThickness='0' Padding='10' FontSize='21' AcceptsReturn='True' VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Auto'/>
+ <TextBox Name='list' MaxLength='0' Background='#231347' Foreground='White' CaretBrush='White' BorderThickness='0' Padding='10' FontSize='21' AcceptsReturn='True' VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Auto'/>
  </DockPanel></Border>
  <DockPanel Name='stage' Grid.Column='1'>
  <Button Name='spin' DockPanel.Dock='Bottom' HorizontalAlignment='Center' Width='290' Height='62' Margin='0,14,0,0' FontSize='26'>SORTEAR</Button>
@@ -182,7 +182,9 @@ class Roleta : Window {
  file=System.IO.Path.Combine(folder,"Professores.txt");
  historyFile=System.IO.Path.Combine(folder,"Rodada.txt");
  try{if(File.Exists(historyFile))drawn.AddRange(File.ReadAllLines(historyFile));}catch(IOException){}catch(UnauthorizedAccessException){}
- list=Get<TextBox>("list");list.Text=File.Exists(file)?File.ReadAllText(file):"Ana\r\nBruno\r\nCarla\r\nDiego\r\nFernanda\r\nLucas\r\nMariana\r\nRafael";
+ list=Get<TextBox>("list");list.Text=File.Exists(file)?File.ReadAllText(file):string.Empty;
+ if(list.Text.Trim().Replace("\r","")=="Ana\nBruno\nCarla\nDiego\nFernanda\nLucas\nMariana\nRafael")list.Clear();
+ if(string.IsNullOrWhiteSpace(list.Text))drawn.Clear();
  Draw();loading=false;list.TextChanged+=delegate{Draw();};
  player.Open(new Uri(System.IO.Path.Combine(folder,"música","pião-do-baú-em-3d.mp3")));
  Btn("clear").Click+=delegate{if(MessageBox.Show("Limpar os nomes e reiniciar a rodada?","Professores",MessageBoxButton.YesNo)==MessageBoxResult.Yes){drawn.Clear();SaveHistory();list.Clear();}};
@@ -192,7 +194,11 @@ class Roleta : Window {
  [STAThread] public static int Main(string[] args){
  var app=new Application();var w=new Roleta();
  if(args.Length>0&&args[0]=="--teste"){
- w.loading=true;w.drawn.Clear();w.list.Text="Ana\r\nBruno\r\nAlice\r\n  ANA ";
+ w.loading=true;w.drawn.Clear();
+ if(!File.Exists(w.file)&&(w.names.Length!=0||w.Btn("spin").IsEnabled))return 7;
+ w.list.Text=string.Join(Environment.NewLine,Enumerable.Range(1,1000).Select(i=>"Professor "+i));
+ if(w.names.Length!=1000||w.list.MaxLength!=0)return 8;
+ w.list.Text="Ana\r\nBruno\r\nAlice\r\n  ANA ";
  foreach(var size in new[]{new Size(320,568),new Size(390,844),new Size(768,1024),new Size(568,320),new Size(800,600),new Size(1024,1024),new Size(1366,768),new Size(1920,1080),new Size(2560,1080)}){
  w.Fit(size.Width,size.Height);
  var host=(Grid)w.Content;
