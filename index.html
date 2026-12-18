@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Confraternização 2026 | EMEF DEP. AGENOR LINO DE MATTOS</title>
+<title>Roda Roda Itapê</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:white;font:16px "Segoe UI",sans-serif;background:radial-gradient(ellipse at 66% 48%,#6325ac 0,transparent 48%),linear-gradient(140deg,#151142,#2d1165 55%,#160d3c);min-height:100vh}
@@ -91,14 +91,14 @@ aside ul{min-height:46px;max-height:none;overflow:auto}
 aside form,aside footer,aside>div{flex:none}
 #stage{width:100%;height:100%;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr) auto;gap:clamp(16px,3vh,32px)}
 #wheel{width:100%;height:100%;min-height:0;container-type:size;display:grid;place-items:center}
-canvas{width:min(100cqw,96cqh);height:auto}
-#pin{width:min(12cqw,11.52cqh);top:calc(50% - min(53cqw,50.88cqh));left:calc(50% - min(6cqw,5.76cqh))}
+#wheel{--diameter:min(100cqw,92cqh)}
+canvas{width:var(--diameter);height:auto}
+#pin{width:calc(.12 * var(--diameter));top:calc(50% - .54 * var(--diameter));left:50%;transform:translateX(-50%)}
 #spin{width:min(85%,360px);font-size:clamp(17px,3vh,30px);padding:clamp(8px,1.6vh,20px) 12px}
 @media(max-width:850px),(max-height:580px){
  .logo{display:none}
  h1{font-size:clamp(19px,4.8vw,29px);letter-spacing:-.8px}
  .school{letter-spacing:.025em;font-size:clamp(10px,2.35vw,13px);margin-top:3px}
- header .soft{padding:8px}
  main{grid-template-columns:clamp(260px,39%,320px) 1fr;gap:12px}
  aside{padding:12px;border-radius:18px}
  aside h2{font-size:18px}
@@ -118,7 +118,6 @@ canvas{width:min(100cqw,96cqh);height:auto}
 }
 @media(max-width:480px){
  header{gap:4px}
- #soundLabel{display:none}
  .school{font-size:clamp(9px,2.55vw,12px)}
  h1{font-size:5.6vw}
  #spin{padding:8px;font-size:18px}
@@ -138,22 +137,69 @@ canvas{width:min(100cqw,96cqh);height:auto}
 @media(min-width:1500px) and (min-height:950px){
  aside{font-size:21px}li{padding:10px}footer button{font-size:18px}
 }
+.modes{display:flex;background:#160e39;border-radius:14px;padding:4px;margin-bottom:14px}
+.modes button{flex:1;padding:9px 4px;border-radius:10px;color:#d6c6ff}
+.modes [aria-pressed=true]{background:#8042e8;color:white}
+#range{display:flex;gap:10px;margin:14px 0}
+#range label{flex:1;min-width:0;color:#e1ccff;font-weight:600}
+#range input{display:block;width:100%;margin-top:5px;color:white}
+#rangeInfo,#empty{margin:0 0 8px;font-size:14px;color:#decef7}
+#rangeInfo.error{color:#ffb3c7}
+#history{display:flex;flex-wrap:wrap;gap:6px;min-height:0;list-style:none}
+#history li{background:#50338d;border-radius:10px;padding:6px 10px}
+#restart{color:#ffdf66;align-self:flex-start;margin-top:8px}
+[hidden]{display:none!important}
+body{grid-template-columns:minmax(0,1fr);overflow-x:clip}
+main{grid-template-rows:minmax(0,1fr)}
+#stage,#wheel{grid-template-columns:minmax(0,1fr)}
+#wheel{grid-template-rows:minmax(0,1fr);overflow:clip;overflow-clip-margin:min(2.8vw,14px)}
+@media(max-width:850px),(max-height:680px),(max-aspect-ratio:1/1){
+ .modes{margin-bottom:8px}
+ .modes button{padding:6px}
+ #range{margin:8px 0}
+ #range input{padding:7px}
+ #rangeInfo,#empty{font-size:13px;margin-bottom:2px}
+ aside{padding:10px}
+ aside form{margin:8px 0}
+ aside ul{min-height:38px}
+ aside ul:empty{display:none}
+ footer{margin-top:6px}
+}
+@media(max-aspect-ratio:1/1),(max-width:600px) and (min-height:501px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(226px,36dvh,460px)}
+ #stage{gap:12px}
+}
+@media(max-height:500px) and (min-aspect-ratio:1/1){
+ main{grid-template-columns:min(46vw,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ aside{height:auto}
+ #stage{grid-row:auto}
+}
 </style>
-<header><div class="line"><div class="logo"></div><div><h1>Confraternização <em>2026</em></h1><strong class="school">EMEF DEP. AGENOR LINO DE MATTOS</strong></div></div>
-<button class="soft" id="audioSettings"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><span id="soundLabel">Som</span></button></header>
+<header><div class="line"><div class="logo"></div><h1>Roda Roda <em>Itapê</em></h1></div>
+</header>
 <main>
 <aside>
+<div class="modes" role="group" aria-label="Sortear por">
+<button id="byName" aria-pressed="true">Nomes</button>
+<button id="byNumber" aria-pressed="false">Números</button>
+</div>
+<div id="range" hidden>
+<label>De<input id="from" type="number" value="1" step="1" required></label>
+<label>Até<input id="to" type="number" value="100" step="1" required></label>
+</div>
+<p id="rangeInfo" role="status" hidden></p>
+<ul id="history" aria-label="Números sorteados" hidden></ul>
+<button id="restart" hidden>Reiniciar rodada</button>
 <div class="line"><svg style="color:#c4a4ff;width:26px;height:26px" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2q0-4 7-4t7 4v2M16 4q6 4 0 8M19 15q3 1 3 5"/></svg><h2>NOMES</h2><span id="count"></span></div>
 <form class="line"><input id="nameField" placeholder="Digite um nome" aria-label="Digite um nome" autocomplete="off" required><button id="add" aria-label="Adicionar">+</button></form>
-<ul></ul><p id="empty" hidden>Adicione pelo menos dois nomes diferentes para sortear.</p>
+<ul id="names"></ul><p id="empty" hidden>Adicione pelo menos dois nomes diferentes para sortear.</p>
 <footer class="line"><button id="expand">Ver todos</button><button id="edit">Editar lista</button><button id="clear">Limpar lista</button></footer>
 </aside>
 <section id="stage"><div id="spark"></div><div id="wheel"><canvas width="1500" height="1500" aria-label="Roleta de nomes"></canvas>
-<svg id="pin" viewBox="0 0 68 86"><path d="M8 41a29 29 0 1 1 52 0L34 82Z"/><circle cx="34" cy="29" r="10" fill="white"/></svg></div>
+<svg id="pin" viewBox="0 -5 68 92"><path d="M8 41a29 29 0 1 1 52 0L34 82Z"/><circle cx="34" cy="29" r="10" fill="white"/></svg></div>
 <button class="gold line" id="spin"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M21 10a9.2 9.2 0 0 0-17-3M3 14a9.2 9.2 0 0 0 17 3"/></svg><span id="caption">Sortear</span></button>
 </section></main>
 <dialog id="editor"><h2>Editar lista</h2><p>Digite ou cole um nome por linha.</p><textarea rows="9" autocomplete="off" aria-label="NOMES"></textarea><button id="restore" hidden>Carregar lista anterior</button><br><button class="gold" id="save">Salvar lista</button><button onclick="this.parentNode.close()">Cancelar</button></dialog>
-<dialog id="settings"><h2>Som da roleta</h2><p id="track">Cliques e vinheta</p><button class="gold" id="testSound">Testar som</button> <button class="soft" id="mute">Desligar som</button><input type="file" hidden accept="audio/*" id="file"><button class="soft" onclick="document.querySelector('#file').click()">Escolher áudio do computador</button><button id="reset">Usar música do evento</button><button id="effects">Usar cliques e vinheta</button><br><button class="gold" onclick="this.parentNode.close()">Pronto</button></dialog>
 <dialog id="allNames"><div class="line"><h2 id="rosterTitle">NOMES</h2><button class="soft" onclick="this.closest('dialog').close()">Fechar</button></div><ol id="roster"></ol></dialog>
 <dialog id="result" aria-labelledby="winner"><div id="party"></div><div class="show">
 <div class="cup">🏆</div><div class="ribbon">✦ NOME SORTEADO ✦</div>
@@ -167,6 +213,70 @@ const colors=['#ff287d','#8e49ff','#268aff','#06bdac','#ff9b14','#ff503f','#cd36
 let names=[],angle=0,busy=false,chosen
 const key=name=>name.normalize().trim().replace(/\s+/g,' ').toLocaleUpperCase('pt-BR')
 let drawn=new Set()
+let numeric=false,first=1,total=100,results=[],slots=[]
+const nameList=$('#names')
+function randomIndex(length){
+ const rand=new Uint32Array(1)
+ do{crypto.getRandomValues(rand)}while(rand[0]>=2**32-2**32%length)
+ return rand[0]%length
+}
+function numberStatus(){
+ const remaining=total-results.length
+ $('#spin').disabled=!total
+ $('#caption').textContent=total&&!remaining?'Nova rodada':'Sortear'
+ $('#restart').hidden=!results.length
+ $('#rangeInfo').classList.toggle('error',!total)
+ $('#rangeInfo').textContent=!total?'Informe dois inteiros. O valor final deve ser maior que o inicial.':
+   remaining.toLocaleString('pt-BR')+' de '+total.toLocaleString('pt-BR')+' disponíveis'+
+   (total>36?' • A roda exibe uma amostra.':'')+(results.length?' Sorteados ↓':'')
+}
+function updateRange(){
+ const start=$('#from').valueAsNumber,end=$('#to').valueAsNumber
+ const size=end-start+1
+ const valid=Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&size>=2&&size<=2**32
+ if(valid&&(start!==first||size!==total)){
+  results=[];$('#history').replaceChildren()
+ }
+ first=start;total=valid?size:0
+ const visible=Math.min(total,36)
+ slots=Array.from({length:visible},(_,i)=>String(first+Math.floor(i*(total-1)/(visible-1))))
+ numberStatus()
+ if(size>2**32)$('#rangeInfo').textContent='O intervalo pode ter no máximo 4.294.967.296 números.'
+ angle=0;$('canvas').style.transform='';draw()
+}
+function pickNumber(){
+ const excluded=results.length===total?results.slice(-1):results.slice()
+ // Choose a rank among the remaining integers, then skip previous winners.
+ let value=first+randomIndex(total-excluded.length)
+ for(const used of excluded.sort((a,b)=>a-b)){
+  if(used>value)break
+  value++
+ }
+ let index=slots.indexOf(String(value))
+ if(index<0){
+  index=randomIndex(slots.length)
+  slots[index]=String(value)
+  draw()
+ }
+ return index
+}
+function switchMode(numbers){
+ numeric=numbers
+ $('#byName').setAttribute('aria-pressed',!numeric)
+ $('#byNumber').setAttribute('aria-pressed',numeric)
+ for(const el of document.querySelectorAll('aside > .line,#names,#empty'))el.hidden=numeric
+ for(const el of [$('#range'),$('#rangeInfo'),$('#history')])el.hidden=!numeric
+ $('#restart').hidden=true
+ $('#remove').hidden=numeric
+ $('canvas').setAttribute('aria-label',numeric?'Roleta de números':'Roleta de nomes')
+ $('.ribbon').textContent=numeric?'✦ NÚMERO SORTEADO ✦':'✦ NOME SORTEADO ✦'
+ if(numeric)updateRange()
+ else refresh(false)
+}
+$('#byName').onclick=()=>switchMode(false)
+$('#byNumber').onclick=()=>switchMode(true)
+$('#range').oninput=updateRange
+$('#restart').onclick=()=>{results=[];$('#history').replaceChildren();updateRange()}
 const candidates=()=>names.map((_,i)=>i).filter(i=>!drawn.has(key(names[i])))
 function statusRound(){
  const left=candidates().length
@@ -174,7 +284,7 @@ function statusRound(){
  $('#count').title='Nomes restantes / total'
  $('#caption').textContent=left===0&&names.length>1?'Nova rodada':'Sortear'
  $('#spin').disabled=names.length<2
- $('ul').querySelectorAll('li').forEach((row,i)=>{
+ nameList.querySelectorAll('li').forEach((row,i)=>{
  const done=drawn.has(key(names[i]))
  row.style.opacity=done?'.65':'1'
  row.children[1].textContent=(done?'✓ ':'')+names[i]
@@ -202,7 +312,8 @@ function gradient(...stops){
 }
 c.translate(750,750)
 function draw(){
- const n=names.length||8,step=tau/n
+ const labels=numeric?slots:names
+ const n=labels.length||8,step=tau/n
  circle(743,gradient('#fff8ab','#ffb40b','#ffed84','#ed8205'))
  circle(725,'#381366')
  for(let i=0;i<48;i++){
@@ -219,7 +330,7 @@ function draw(){
  const shine=c.createRadialGradient(0,0,100,0,0,646)
  shine.addColorStop(0,'#30004349');shine.addColorStop(.79,'#ffffff09');shine.addColorStop(1,'#27003330');circle(646,shine)
  c.textAlign='center';c.textBaseline='middle'
- names.forEach((name,i)=>{
+ labels.forEach((name,i)=>{
  c.save();c.translate(396,0)
  if(i>n/2)c.rotate(Math.PI)
  let size=Math.min(76,Math.max(14,1350/n))
@@ -248,18 +359,18 @@ function refresh(save=true){
  angle=0;$('canvas').style.transform=''
  if(save)try{localStorage.setItem('roleta.professores',JSON.stringify(names))}catch{}
  $('#count').textContent=names.length;$('#empty').hidden=names.length>=2;$('#spin').disabled=names.length<2
- $('ul').replaceChildren()
+ nameList.replaceChildren()
  names.forEach((name,i)=>{
  const li=document.createElement('li');li.className='line';li.style.setProperty('--color',colors[i%8])
  li.innerHTML='<i></i><span></span><button>×</button>';li.children[1].textContent=name
  li.lastChild.setAttribute('aria-label','Remover '+name)
- li.lastChild.onclick=()=>{names.splice(i,1);refresh()};$('ul').append(li)
+ li.lastChild.onclick=()=>{names.splice(i,1);refresh()};nameList.append(li)
  })
  statusRound()
  draw()
 }
 function parse(s){return s.split(/[\n;,]+/).map(x=>x.trim()).filter(Boolean)}
-$('form').onsubmit=e=>{e.preventDefault();if(busy)return;names=names.concat(parse($('#nameField').value));$('#nameField').value='';refresh();$('ul').scrollTop=$('ul').scrollHeight;$('#nameField').focus()}
+$('form').onsubmit=e=>{e.preventDefault();if(busy)return;names=names.concat(parse($('#nameField').value));$('#nameField').value='';refresh();nameList.scrollTop=nameList.scrollHeight;$('#nameField').focus()}
 $('#edit').onclick=()=>{
  $('textarea').value=names.join('\n')
  $('#restore').hidden=names.length>0||!previousList().length
@@ -285,65 +396,23 @@ $('#expand').onclick=()=>{
  $('#allNames').showModal()
 }
 refresh(false)
-let ctx,muted=false,song=null
-$('#audioSettings').onclick=()=>$('#settings').showModal()
-function sound(on){
- if(!on && song)song.pause()
- muted=!on;$('#mute').textContent=on?'Desligar som':'Ligar som';$('#soundLabel').textContent=on?'Som':'Sem som'
-}
-$('#mute').onclick=()=>sound(muted)
-function reset(){
- if(song){song.pause();if(song!==music){song.onerror=null;URL.revokeObjectURL(song.src)}song=null}
- $('#track').textContent='Cliques e vinheta';$('#file').value=''
-}
 const music=$('#music')
-function useMusic(){
- reset();song=music;sound(true);if(music.error)music.load()
- $('#track').textContent='Pião do Baú • música do evento'
-}
-useMusic()
 function playSong(){
- const audio=song
- if(!audio||muted)return
- if(audio.error)audio.load()
- audio.muted=false
- audio.volume=1
- audio.currentTime=0
- audio.play().catch(err=>{
-  if(song!==audio||muted||err.name==='AbortError')return
-  alert('Não foi possível reproduzir a música. Abra Som e escolha novamente o arquivo MP3. ('+err.name+')')
- })
-}
-$('#testSound').onclick=()=>{
- sound(true)
- if(!song)useMusic()
- if(song.paused)playSong()
- else song.pause()
-}
-$('#settings').addEventListener('close',()=>{if(song&&!busy)song.pause()})
-$('#reset').onclick=useMusic
-$('#effects').onclick=()=>{reset();sound(true)}
-$('#file').onchange=e=>{
- const file=e.target.files[0];if(!file)return
- reset();song=new Audio(URL.createObjectURL(file));song.loop=true;sound(true)
- $('#track').textContent=file.name+' • durante o giro'
- song.onerror=()=>{reset();alert('Não foi possível tocar esse arquivo. Tente um MP3.')}
-}
-function tone(f,end,d,volume,type='sine',delay=0){
- if(!ctx||muted||song)return
- const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay
- o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d)
- g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+d)
- o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d)
+ if(music.error)music.load()
+ music.currentTime=0
+ music.play().catch(err=>console.warn('Audio',err))
 }
 function finish(){
- if(!candidates().length)drawn.clear()
- drawn.add(key(names[chosen]))
- if(song && song!==music)song.pause()
- ;[523,659,784,1047,784,1047,1319].forEach((f,i)=>{
- tone(f,f,.55,.17,'triangle',i*.105);tone(f/2,f/2,.42,.09,'sine',i*.105)
- })
- const winner=$('#winner'),name=names[chosen]
+ const winner=$('#winner'),name=numeric?slots[chosen]:names[chosen]
+ if(numeric){
+  if(results.length===total){results=[];$('#history').replaceChildren()}
+  results.push(Number(name))
+  const row=document.createElement('li')
+  row.textContent=name;$('#history').prepend(row);$('#history').scrollTop=0
+ }else{
+  if(!candidates().length)drawn.clear()
+  drawn.add(key(name))
+ }
  winner.replaceChildren()
  winner.setAttribute('aria-label',name)
  const letters=Array.from(name.normalize('NFC'))
@@ -363,33 +432,30 @@ function finish(){
  const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=colors[i%8];$('#party').append(p)
  p.animate([{transform:'translateY(0)'},{transform:'translate('+ (Math.random()*28-14)+'vw,110vh) rotate(980deg) rotateY(730deg)'}],{duration:2100+Math.random()*2400,delay:Math.random()*1500,iterations:2})
  }
- busy=false;$('aside').inert=false;$('#audioSettings').disabled=false;statusRound()
+ busy=false;$('aside').inert=false
+ if(numeric)numberStatus()
+ else statusRound()
 }
 $('#spin').onclick=()=>{
- if(busy||names.length<2)return
- busy=true;$('aside').inert=true;$('#audioSettings').disabled=$('#spin').disabled=true;$('#caption').textContent='Girando…'
- if(!muted){
- try{if(!ctx)ctx=new AudioContext();ctx.resume()}catch{}
- if(song)playSong()
- tone(220,880,.45,.1)
- }
- const n=names.length,step=tau/n,rand=new Uint32Array(1)
+ if(busy||(numeric?!total:names.length<2))return
+ busy=true;$('aside').inert=true;$('#spin').disabled=true;$('#caption').textContent='Girando…'
+ playSong()
+ const step=tau/(numeric?slots.length:names.length)
+ if(numeric)chosen=pickNumber()
+ else{
  let pool=candidates()
  if(!pool.length){
  const last=[...drawn].pop()
  pool=names.map((_,i)=>i).filter(i=>key(names[i])!==last)
  }
- do{crypto.getRandomValues(rand)}while(rand[0]>=2**32-2**32%pool.length)
- chosen=pool[rand[0]%pool.length]
- const start=angle,delta=(song===music?11:7)*tau+((tau*2-chosen*step-start)%tau),t0=performance.now()
- const duration=song===music?10600:5900
- let last=Math.round(start/step)
+ chosen=pool[randomIndex(pool.length)]
+ }
+ const start=angle,delta=11*tau+((tau*2-chosen*step-start)%tau),t0=performance.now()
+ const duration=10600
  function frame(now){
  const t=Math.max(0,Math.min(1,(now-t0)/duration))
  angle=start+delta*(1-(1-t)**3)
  $('canvas').style.transform='rotate('+angle+'rad)'
- const slot=Math.round(angle/step)
- if(slot!==last){tone(1600,370,.062,.24,'triangle');tone(490,130,.052,.13);last=slot}
  if(t<1)requestAnimationFrame(frame)
  else{angle%=tau;setTimeout(finish,310)}
  }
